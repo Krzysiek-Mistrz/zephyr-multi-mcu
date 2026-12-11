@@ -1,0 +1,12 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/ {
+	ek_button: ek_button {
+		compatible = "embedkit,button";
+		gpios = <&gpio0 5 GPIO_ACTIVE_LOW>;
+		zephyr,code = <INPUT_KEY_0>;
+		sample-ms = <5>;
+		stable-samples = <4>;
+	};
+};
