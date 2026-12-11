@@ -1,0 +1,25 @@
+description: GPIO button debounced by embedkit debounce fsm
+
+compatible: "embedkit,button"
+
+include: base.yaml
+
+properties:
+  gpios:
+    type: phandle-array
+    required: true
+
+  zephyr,code:
+    type: int
+    required: true
+    description: Key code reported 2 input subsystem
+
+  sample-ms:
+    type: int
+    default: 5
+    description: Period of sampling while the button is bouncing
+
+  stable-samples:
+    type: int
+    default: 4
+    description: How many equal samples make a stable state
