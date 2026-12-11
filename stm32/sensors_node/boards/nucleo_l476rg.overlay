@@ -1,0 +1,63 @@
+/*
+ * What cubemx does w/ .ioc, Zephyr does w/ devicetree. Clocks, usart2 & led pin come
+ * 4m board file, here only differences.
+ */
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	// aliases 4 the devices
+	aliases {
+		link-uart = &usart1;
+		status-led = &status_pwm;
+		die-temp0 = &die_temp;
+		watchdog0 = &iwdg;
+	};
+
+	/* our driver takes over PC13, so default one has 2 be off */
+	gpio_keys {
+		status = "disabled";
+	};
+
+	// button 4 the user
+	ek_button: ek_button {
+		compatible = "embedkit,button";
+		gpios = <&gpioc 13 GPIO_ACTIVE_LOW>;
+		zephyr,code = <INPUT_KEY_0>;
+		sample-ms = <5>;
+		stable-samples = <4>;
+	};
+
+	// status led
+	pwmleds {
+		compatible = "pwm-leds";
+
+		status_pwm: status_pwm {
+			pwms = <&pwm2 1 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+		};
+	};
+};
+
+/* PA5 = LD2 = spi1 sck -> spi1 off, TIM2_CH1 on */
+&spi1 {
+	status = "disabled";
+};
+
+// set TIM2 prescaler to 80 MHz / 80 = 1 MHz
+&timers2 {
+	st,prescaler = <79>; /* 80 MHz / 80 = 1 MHz */
+};
+
+// set PWM2 to use TIM2
+&pwm2 {
+	pinctrl-0 = <&tim2_ch1_pa5>;
+};
+
+// enable temp sensor
+&die_temp {
+	status = "okay";
+};
+
+// enable watchdog
+&iwdg {
+	status = "okay";
+};

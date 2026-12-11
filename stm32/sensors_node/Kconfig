@@ -1,0 +1,16 @@
+mainmenu "stm32 sensor node"
+
+config APP_DEFAULT_PERIOD_MS
+	int "Default telemetry period [ms]"
+	default 2000
+	range 100 60000
+
+config APP_WDT_TIMEOUT_MS
+	int "Max time a thread can stay silent [ms]"
+	default 3000
+
+module = APP
+module-str = app
+source "subsys/logging/Kconfig.template.log_config"
+
+source "Kconfig.zephyr"

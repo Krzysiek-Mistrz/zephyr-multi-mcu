@@ -1,0 +1,23 @@
+/ {
+	// chosen is node that contains properties
+	// that are used to pass information 4m the
+	// bootloader 2 the operating system. In this
+	// case, it is used 2 specify the shared memory
+	// and mailbox 4 inter-process communication
+	// between the Zephyr RTOS and Linux.
+	chosen {
+		zephyr,ipc_shm = &shram;
+		zephyr,ipc = &mailbox0;
+	};
+
+	// shram is a node that defines a shared memory region used for inter-process communication
+	shram: memory@55000000 {
+		compatible = "mmio-sram";
+		reg = <0x55000000 0x500000>;
+	};
+};
+
+// mailbox0 is a node that defines a mailbox used 4 inter-process communication
+&mailbox0 {
+	status = "okay";
+};

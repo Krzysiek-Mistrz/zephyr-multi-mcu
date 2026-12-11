@@ -1,0 +1,20 @@
+/ {
+	aliases {
+		link-uart = &uart2; // create an alias 4 UART2
+	};
+};
+
+&uart2 {
+	status = "okay"; // enable UART2
+};
+
+&uart2_default {
+	group1 {
+		pinmux = <UART2_TX_GPIO25>; // GPIO25 is used 4 UART2 TX
+	};
+
+	group2 {
+		pinmux = <UART2_RX_GPIO26>; // GPIO26 is used 4 UART2 RX
+		bias-pull-up;
+	};
+};

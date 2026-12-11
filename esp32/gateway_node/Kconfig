@@ -1,0 +1,27 @@
+mainmenu "esp32 wifi/mqtt gateway" # displays the main menu title in menuconfig iface
+
+# app wifi config we can then use thes vals in c code
+config APP_WIFI_SSID 
+	string "WiFi ssid"
+	default "changeme"
+
+config APP_WIFI_PSK
+	string "WiFi password"
+	default "changeme"
+
+config APP_MQTT_BROKER
+	string "IPv4 of mqtt broker"
+	default "192.168.1.10"
+
+config APP_MQTT_PORT
+	int "Port of mqtt broker"
+	default 1883
+
+# module = ... is used 2 set mod name 4 logging purposes
+module = APP
+module-str = app
+# source ... is for logging config
+source "subsys/logging/Kconfig.template.log_config"
+
+# & sourcing main zephyr Kconfig
+source "Kconfig.zephyr"
