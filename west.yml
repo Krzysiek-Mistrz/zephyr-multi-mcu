@@ -1,0 +1,37 @@
+manifest:
+  version: "1.0"
+
+  remotes:
+    - name: zephyrproject
+      url-base: https://github.com/zephyrproject-rtos
+    - name: krzysiek
+      url-base: https://github.com/Krzysiek-Mistrz
+
+  projects:
+    # embedkit C lib, lands in ../embedkit next 2 projects/ on west update
+    - name: embedkit
+      remote: krzysiek
+      revision: main
+      path: embedkit
+
+    - name: zephyr
+      remote: zephyrproject
+      revision: v4.4.2
+      clone-depth: 1
+      import:
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_stm32
+          - hal_espressif
+          - hal_xtensa
+          - hal_nxp
+          - open-amp
+          - libmetal
+          - mbedtls
+          - tf-psa-crypto
+          - hostap
+          - picolibc
+
+  self:
+    path: projects

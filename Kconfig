@@ -1,0 +1,30 @@
+# define variables 4 practice project
+config EMBEDKIT
+	bool "embedkit library"
+	help
+	  Builds embedkit (bits, ringbuf, fsm, debounce, frame_parser, transport).
+
+config PRACTICE_PROTO
+	bool "Node protocol on top of embedkit frame_parser"
+	select EMBEDKIT
+
+config PRACTICE_TRANSPORT_UART
+	bool "transport_t backend 4 Zephyr uart"
+	select EMBEDKIT
+	depends on SERIAL
+	select UART_INTERRUPT_DRIVEN
+
+config PRACTICE_BUTTON
+	bool "Input driver 4 button debounced w/ embedkit"
+	default y
+	depends on DT_HAS_EMBEDKIT_BUTTON_ENABLED
+	depends on INPUT && GPIO
+	select EMBEDKIT
+
+if PRACTICE_BUTTON
+
+module = PRACTICE_BUTTON
+module-str = practice button
+source "subsys/logging/Kconfig.template.log_config"
+
+endif

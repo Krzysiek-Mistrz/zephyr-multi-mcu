@@ -1,0 +1,6 @@
+name: projects
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .
