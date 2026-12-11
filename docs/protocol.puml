@@ -1,0 +1,29 @@
+@startuml protocol
+title frame & message format
+skinparam defaultFontName monospace
+
+rectangle "frame (embedkit frame_parser)" {
+  card "0x7E\nstart" as S
+  card "len\n1 B" as L
+  card "payload\nlen B" as P
+  card "crc8\n1 B\n(len+payload)" as C
+  S -right-> L
+  L -right-> P
+  P -right-> C
+}
+
+rectangle "payload (projects/proto)" {
+  card "type\n1 B" as T
+  card "seq\n1 B" as Q
+  card "body\n0 / 4 / 12 B\nu32 little endian" as B
+  T -right-> Q
+  Q -right-> B
+}
+
+note bottom of B
+  PING, PONG        : no body
+  SET_PERIOD        : period_ms
+  ACK               : status (0 / -errno)
+  TELEMETRY         : uptime_ms, temp_mc, presses
+end note
+@enduml

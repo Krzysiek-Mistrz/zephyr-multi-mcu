@@ -1,0 +1,64 @@
+@startuml architecture
+title zephyr practice - whole system
+skinparam componentStyle rectangle
+left to right direction
+
+package "embedkit (plain C, 0 hw deps)" as EK {
+  [bits / crc8]
+  [ringbuf]
+  [fsm]
+  [debounce]
+  [frame_parser]
+  [transport_t]
+}
+
+package "projects/ (zephyr module)" as MOD {
+  [proto] as PROTO
+  [link] as LINK
+  [transport_uart] as TUART
+  [ek_button driver] as BTN
+}
+
+node "NUCLEO-L476RG\nstm32_node" as STM {
+  [sensor + ui + shell\n(5 threads)] as STMAPP
+}
+
+node "ESP32 DevKitC\ngateway_node" as ESP {
+  [wifi + mqtt\n(node thread, mqtt thread)] as ESPAPP
+}
+
+node "i.MX8M Plus EVK\nM7 core: rpmsg_node" as IMX {
+  [rpmsg + OpenAMP] as IMXAPP
+}
+
+node "Linux on A53 core\n/dev/ttyRPMSG0" as LNX
+cloud "MQTT broker" as BROKER
+node "PC\nnode_tool" as PC
+
+PROTO --> [frame_parser]
+PROTO --> [bits / crc8]
+LINK --> PROTO
+LINK --> [transport_t]
+TUART ..|> [transport_t] : implements
+TUART --> [ringbuf]
+BTN --> [debounce]
+[debounce] --> [fsm]
+
+STMAPP --> LINK
+STMAPP --> TUART
+STMAPP --> BTN
+ESPAPP --> LINK
+ESPAPP --> TUART
+IMXAPP --> LINK
+
+STM <--> ESP : USART1 <-> UART2\n115200 8N1\nframes
+ESP <--> BROKER : WiFi / TCP\nMQTT + JSON
+IMX <--> LNX : rpmsg\nshared mem + mailbox
+LNX <--> PC : same frames\nnode_tool
+
+note bottom of EK
+  every app talks the same frame:
+  0x7E | len | payload | crc8
+  (see protocol.puml)
+end note
+@enduml

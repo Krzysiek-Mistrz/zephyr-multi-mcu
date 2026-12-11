@@ -1,0 +1,45 @@
+@startuml stm32_threads
+title stm32_node - threads, zbus & data flow
+skinparam componentStyle rectangle
+
+component "button\n(PC13 irq)" as IRQ
+component "ek_button driver\ndebounce fsm" as DRV
+component "input subsystem" as INPUT
+component "ui.c\nmode fsm\nlong/short press" as UI
+component "led work\n(timer -> workqueue)\nPWM TIM2_CH1 PA5" as LED
+
+queue "zbus chan_mode" as CM
+queue "zbus chan_telemetry" as CT
+
+component "telemetry thread\nprio 7, die temp" as TEL
+component "config.c\nsettings / NVS flash" as CFG
+component "tx thread\nprio 6" as TX
+queue "k_msgq tx_queue" as MQ
+component "rx thread\nprio 5" as RX
+component "link + proto\n+ frame_parser" as LINK
+component "transport_uart\nisr -> ringbuf" as UART
+component "log listener\nLOG_INF over usart2" as LOGL
+component "shell (usart2)\nnode status|period|ping|\nremote|hang" as SH
+component "task watchdog\n+ hw iwdg" as WDT
+
+IRQ --> DRV : edge
+DRV --> INPUT : key 0\npressed/released
+INPUT --> UI : callback
+UI --> CM : publish mode
+CM --> LED : listener
+CM --> TEL : listener\n(period x4 or x10)
+TEL --> CT : publish
+CT --> MQ : comm listener
+CT ..> LOGL : log listener
+MQ --> TX
+TX --> LINK : link_send
+LINK --> UART : write (USART1)
+UART --> RX : isr + semaphore
+RX --> LINK : link_poll
+LINK ..> CFG : SET_PERIOD
+SH --> CFG : node period
+CFG --> TEL : new period
+TEL ..> WDT : feed
+TX ..> WDT : feed
+RX ..> WDT : feed
+@enduml
